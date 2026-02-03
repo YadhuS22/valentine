@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine 💖</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: 'Press Start 2P', cursive;
+  cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><text y="24" font-size="24">❤️</text></svg>') 16 16, auto;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  background: #ffd6e7;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  transition: background 1s ease;
+}
+
+.container {
+  text-align: center;
+  z-index: 2;
+  padding: 20px;
+}
+
+h1 {
+  font-size: clamp(14px, 4vw, 18px);
+  margin-bottom: 20px;
+  color: #000;
+}
+
+/* Buttons */
+.buttons {
+  display: flex;
+  gap: 40px;
+  justify-content: center;
+}
+
+button {
+  padding: 15px 25px;
+  font-size: 12px;
+  border: none;
+  border-radius: 10px;
+}
+
+#yes {
+  background: #ff4d88;
+  color: white;
+}
+
+#no {
+  background: #555;
+  color: white;
+  position: relative;
+}
+
+/* Second page */
+#secondPage {
+  display: none;
+  background: white;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  text-align: center;
+  padding-top: 60px;
+}
+
+#secondPage h1 {
+  color: #ff4d88;
+  font-size: clamp(14px, 4vw, 18px);
+}
+
+/* Stickers */
+.sticker {
+  width: min(150px, 60vw);
+  margin-top: 20px;
+  animation: float 2s ease-in-out infinite;
+}
+
+@keyframes float {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0); }
+}
+
+/* Falling hearts */
+.heart {
+  position: fixed;
+  top: 0;
+  font-size: 20px;
+  animation: fall linear forwards;
+  pointer-events: none;
+}
+
+@keyframes fall {
+  from {
+    transform: translateY(-10vh);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(110vh);
+    opacity: 0;
+  }
+}
+
+/* Heart burst */
+.burst {
+  position: fixed;
+  font-size: 20px;
+  animation: burst 1s ease-out forwards;
+}
+
+@keyframes burst {
+  to {
+    transform: translate(var(--x), var(--y)) scale(0);
+    opacity: 0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- MUSIC -->
+<audio id="music" preload="auto">
+  <source src="a-thousand-years-piano.m4a" type="audio/mp4">
+</audio>
+
+<!-- FIRST PAGE -->
+<div class="container" id="firstPage">
+  <h1>Will you be my Valentine? ❤️</h1>
+  <img src="sticker1.gif" class="sticker">
+
+  <div class="buttons">
+    <button id="yes">YES</button>
+    <button id="no">NO</button>
+  </div>
+</div>
+
+<!-- SECOND PAGE -->
+<div id="secondPage">
+  <h1>
+    YOU JUST MADE THE BEST DECISION 😎<br><br>
+    I LOVE YOU 💕💕
+  </h1>
+  <img src="sticker2.gif" class="sticker">
+</div>
+
+<script>
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+const firstPage = document.getElementById("firstPage");
+const secondPage = document.getElementById("secondPage");
+const music = document.getElementById("music");
+
+/* NO button dodge (mouse + touch) */
+function dodgeNo() {
+  const x = Math.random() * 120 - 60;
+  const y = Math.random() * 60 - 30;
+
+  noBtn.style.transform = `translate(${x}px, ${y}px)`;
+
+  setTimeout(() => {
+    noBtn.style.transform = "translate(0,0)";
+  }, 500);
+}
+
+noBtn.addEventListener("mouseenter", dodgeNo);
+noBtn.addEventListener("touchstart", dodgeNo);
+
+/* YES click (mouse + touch) */
+yesBtn.addEventListener("click", startLove);
+yesBtn.addEventListener("touchstart", startLove);
+
+function startLove(e) {
+  e.preventDefault();
+
+  firstPage.style.display = "none";
+  secondPage.style.display = "block";
+
+  // Music
+  music.currentTime = 0;
+  music.play();
+
+  // Burst hearts from YES
+  heartBurst(yesBtn);
+
+  // Continuous heart rain
+  setInterval(createHeart, 300);
+}
+
+/* Falling hearts */
+function createHeart() {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.innerHTML = "💖";
+  heart.style.left = Math.random() * 100 + "vw";
+  heart.style.animationDuration = Math.random() * 3 + 3 + "s";
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 5000);
+}
+
+/* Heart burst */
+function heartBurst(btn) {
+  const rect = btn.getBoundingClientRect();
+  for (let i = 0; i < 25; i++) {
+    const h = document.createElement("div");
+    h.className = "burst";
+    h.innerHTML = "💖";
+    h.style.left = rect.left + rect.width / 2 + "px";
+    h.style.top = rect.top + rect.height / 2 + "px";
+    h.style.setProperty("--x", Math.random() * 200 - 100 + "px");
+    h.style.setProperty("--y", Math.random() * 200 - 100 + "px");
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 1000);
+  }
+}
+</script>
+
+</body>
+</html>
